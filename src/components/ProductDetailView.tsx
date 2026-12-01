@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, ChevronDown, Heart, Minus, Plus, ShoppingBag } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   FREE_SHIPPING_THRESHOLD,
   STANDARD_SHIPPING_FEE,
@@ -36,17 +36,20 @@ export function ProductDetailView({
 }: ProductDetailViewProps) {
   const [activeFrameIdx, setActiveFrameIdx] = useState(0);
   const [selectedColor, setSelectedColor] = useState<string>(product.colors[0]?.labelKo ?? '');
-  const [selectedSize, setSelectedSize] = useState<string>('');
+  const [selectedSize, setSelectedSize] = useState<string>(product.sizes[0] ?? '');
   const [quantity, setQuantity] = useState<number>(1);
   const [validationError, setValidationError] = useState<string>('');
   const [justAdded, setJustAdded] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<DetailTab>('detail');
 
+  const colorSelectRef = useRef<HTMLSelectElement>(null);
+  const sizeSelectRef = useRef<HTMLSelectElement>(null);
+
   // Reset option state cleanly when switching products
   useEffect(() => {
     setActiveFrameIdx(0);
     setSelectedColor(product.colors[0]?.labelKo ?? '');
-    setSelectedSize('');
+    setSelectedSize(product.sizes[0] ?? '');
     setQuantity(1);
     setValidationError('');
     setJustAdded(false);
@@ -61,10 +64,14 @@ export function ProductDetailView({
   const validateSelection = (): boolean => {
     if (!selectedColor) {
       setValidationError('컬러 옵션을 선택해 주세요.');
+      colorSelectRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      colorSelectRef.current?.focus();
       return false;
     }
     if (!selectedSize) {
       setValidationError('사이즈 옵션을 선택해 주세요.');
+      sizeSelectRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      sizeSelectRef.current?.focus();
       return false;
     }
     setValidationError('');
@@ -216,6 +223,7 @@ export function ProductDetailView({
                 </div>
                 <div className="relative">
                   <select
+                    ref={colorSelectRef}
                     id="pdp-color-select"
                     value={selectedColor}
                     onChange={(e) => {
@@ -257,6 +265,7 @@ export function ProductDetailView({
                 </div>
                 <div className="relative">
                   <select
+                    ref={sizeSelectRef}
                     id="pdp-size-select"
                     value={selectedSize}
                     onChange={(e) => {
@@ -284,7 +293,7 @@ export function ProductDetailView({
             {validationError && (
               <p
                 role="alert"
-                className="mt-3 text-xs font-medium text-neutral-900 bg-neutral-100 border border-neutral-300 px-3.5 py-2.5"
+                className="mt-3 text-xs font-medium text-red-700 bg-red-50 border border-red-200 px-3.5 py-2.5"
               >
                 {validationError}
               </p>

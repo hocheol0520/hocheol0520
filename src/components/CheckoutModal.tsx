@@ -1,5 +1,5 @@
 import { Check, X } from 'lucide-react';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import {
   FREE_SHIPPING_THRESHOLD,
   STANDARD_SHIPPING_FEE,
@@ -31,6 +31,27 @@ export function CheckoutModal({
   const [formError, setFormError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState<OrderRecord | null>(null);
 
+  const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const addressRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setConfirmedOrder(null);
+      setFormError('');
+      return;
+    }
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setConfirmedOrder(null);
+        setFormError('');
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -46,8 +67,19 @@ export function CheckoutModal({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!recipient.trim() || !phone.trim() || !address.trim()) {
-      setFormError('수령인, 연락처, 배송지 주소를 모두 입력해 주세요.');
+    if (!recipient.trim()) {
+      setFormError('수령인 성함을 입력해 주세요.');
+      nameRef.current?.focus();
+      return;
+    }
+    if (!phone.trim()) {
+      setFormError('연락처를 입력해 주세요.');
+      phoneRef.current?.focus();
+      return;
+    }
+    if (!address.trim()) {
+      setFormError('배송지 주소를 입력해 주세요.');
+      addressRef.current?.focus();
       return;
     }
 
@@ -88,7 +120,7 @@ export function CheckoutModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="주문 결제"
@@ -211,10 +243,14 @@ export function CheckoutModal({
                     수령인 *
                   </label>
                   <input
+                    ref={nameRef}
                     id="checkout-name"
                     type="text"
                     value={recipient}
-                    onChange={(e) => setRecipient(e.target.value)}
+                    onChange={(e) => {
+                      setRecipient(e.target.value);
+                      setFormError('');
+                    }}
                     placeholder="홍길동"
                     className="w-full h-11 px-3.5 border border-neutral-300 focus:border-black text-sm text-black rounded-none"
                   />
@@ -224,10 +260,14 @@ export function CheckoutModal({
                     연락처 *
                   </label>
                   <input
+                    ref={phoneRef}
                     id="checkout-phone"
                     type="tel"
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      setFormError('');
+                    }}
                     placeholder="010-0000-0000"
                     className="w-full h-11 px-3.5 border border-neutral-300 focus:border-black text-sm text-black rounded-none"
                   />
@@ -239,10 +279,14 @@ export function CheckoutModal({
                   배송지 주소 *
                 </label>
                 <input
+                  ref={addressRef}
                   id="checkout-address"
                   type="text"
                   value={address}
-                  onChange={(e) => setAddress(e.target.value)}
+                  onChange={(e) => {
+                    setAddress(e.target.value);
+                    setFormError('');
+                  }}
                   placeholder="서울시 강남구 테헤란로 123, 4층"
                   className="w-full h-11 px-3.5 border border-neutral-300 focus:border-black text-sm text-black rounded-none"
                 />
@@ -290,7 +334,7 @@ export function CheckoutModal({
             {formError && (
               <p
                 role="alert"
-                className="text-xs font-medium text-black bg-neutral-100 border border-neutral-300 px-3.5 py-2.5"
+                className="text-xs font-medium text-red-700 bg-red-50 border border-red-200 px-3.5 py-2.5"
               >
                 {formError}
               </p>
