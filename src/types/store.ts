@@ -2,6 +2,12 @@ export type Category = 'ALL' | 'OUTER' | 'TOP' | 'BOTTOM' | 'ACC';
 
 export type ProductCategory = Exclude<Category, 'ALL'>;
 
+export type ActiveView = 'store' | 'product' | 'community';
+
+export type CommunityTab = 'notice' | 'review' | 'qna';
+
+export type PolicyType = 'terms' | 'privacy' | 'guide';
+
 export interface ProductColor {
   name: string;
   labelKo: string;
@@ -33,9 +39,18 @@ export interface Product {
   id: string;
   sku: string;
   name: string;
-  englishName: string;
   category: ProductCategory;
   price: number;
+  originalPrice?: number;
+  discountPercent?: number;
+  isBest?: boolean;
+  isNew?: boolean;
+  isSameDay?: boolean;
+  isRestock?: boolean;
+  soldOutSizes?: string[];
+  baseReviewCount: number;
+  baseRating: number;
+  releasedAt: string;
   summary: string;
   description: string;
   image: string;
@@ -49,6 +64,54 @@ export interface Product {
   modelInfo: string;
   detailPoints: ProductDetailPoint[];
   sizeChart: SizeChartSpec;
+}
+
+export interface LookbookSlide {
+  id: string;
+  kicker: string;
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  targetCategory: Category;
+  image: string;
+  objectPosition: string;
+}
+
+export interface NoticeItem {
+  id: string;
+  number: number;
+  tag: '공지' | '배송' | '재입고' | '안내';
+  pinned?: boolean;
+  title: string;
+  date: string;
+  views: number;
+  content: string[];
+}
+
+export interface ReviewItem {
+  id: string;
+  productId: string;
+  productName: string;
+  author: string;
+  date: string;
+  rating: number;
+  optionText: string;
+  bodySpec: string;
+  content: string;
+}
+
+export interface QnaItem {
+  id: string;
+  productId?: string;
+  productName?: string;
+  type: '사이즈' | '배송' | '재입고' | '상품문의';
+  author: string;
+  date: string;
+  title: string;
+  question: string;
+  status: '답변완료' | '답변대기';
+  answer?: string;
+  answerDate?: string;
 }
 
 export interface CartItem {

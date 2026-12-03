@@ -1,60 +1,122 @@
-import { ArrowDownRight } from 'lucide-react';
-import { HERO_BANNER_IMAGE } from '../data/products';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { LOOKBOOK_SLIDES } from '../data/products';
+import { Category } from '../types/store';
 import { ResilientImage } from './ResilientImage';
 
 interface HeroBannerProps {
-  onExplore: () => void;
+  onSelectCategory: (category: Category) => void;
 }
 
-export function HeroBanner({ onExplore }: HeroBannerProps) {
+export function HeroBanner({ onSelectCategory }: HeroBannerProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  const slideCount = LOOKBOOK_SLIDES.length;
+  const activeSlide = LOOKBOOK_SLIDES[activeIndex];
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % slideCount);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [paused, slideCount]);
+
+  const handlePrev = () => {
+    setActiveIndex((prev) => (prev - 1 + slideCount) % slideCount);
+  };
+
+  const handleNext = () => {
+    setActiveIndex((prev) => (prev + 1) % slideCount);
+  };
+
   return (
     <section
-      aria-label="베리에이션 메인 캠페인"
-      className="relative w-full bg-neutral-100 overflow-hidden border-b border-neutral-200"
+      aria-label="시즌 룩북 배너"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      className="relative w-full bg-[#F5F5F5] border-b border-neutral-200"
     >
-      <div className="relative w-full h-[540px] sm:h-[620px] lg:h-[76vh] max-h-[820px]">
-        <ResilientImage
-          src={HERO_BANNER_IMAGE}
-          alt="베리에이션 미니멀 블랙 울 코트와 화이트 셔츠 스타일링 캠페인"
-          objectPosition="72% 22%"
-          priority
-          className="w-full h-full object-cover"
-        />
+      <div className="max-w-[1440px] mx-auto px-0 sm:px-8 sm:py-6">
+        <div className="relative w-full h-[400px] sm:h-[470px] lg:h-[540px] overflow-hidden bg-[#EFEFEF]">
+          {/* Active Slide Image */}
+          <ResilientImage
+            key={activeSlide.id}
+            src={activeSlide.image}
+            alt={activeSlide.title}
+            objectPosition={activeSlide.objectPosition}
+            priority
+            className="w-full h-full object-cover transition-opacity duration-300"
+          />
 
-        {/* Measured Contrast Scrim for WCAG AA Legibility over Concrete Shadows */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/55 to-transparent sm:from-white/88 sm:via-white/40 sm:to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-white/75 via-transparent to-transparent sm:hidden"
-        />
+          {/* Subtle Bottom Scrim for Clean Readability */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"
+          />
 
-        {/* Editorial Typography Content */}
-        <div className="absolute inset-0 max-w-[1440px] mx-auto px-5 sm:px-8 flex flex-col justify-end sm:justify-center pb-12 sm:pb-0">
-          <div className="max-w-lg">
-            <p className="text-xs sm:text-[13px] tracking-[0.2em] text-neutral-700 font-medium mb-4">
-              VARIATION · 2026 MONOCHROME ARCHIVE
-            </p>
-            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-semibold tracking-tight text-black leading-[1.18] [text-wrap:balance]">
-              군더더기 없는 실루엣,
-              <br />
-              절제된 무채색의 변주.
-            </h1>
-            <p className="mt-5 text-sm sm:text-[15px] leading-relaxed text-neutral-700 max-w-md">
-              화이트와 블랙의 명료한 대비 속에서 완성되는 현대 남성의 데일리 테일러링.
-              소재의 밀도와 선의 균형에 집중한 베리에이션의 컬렉션을 만나보세요.
-            </p>
-            <div className="mt-8">
+          {/* Bottom-Left Compact Editorial Caption (Real Korean Menswear Store Style) */}
+          <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+            <div className="text-white max-w-xl">
+              <p className="font-mono text-[11px] sm:text-xs tracking-[0.18em] text-white/85">
+                {activeSlide.kicker}
+              </p>
+              <h1 className="mt-2 text-xl sm:text-3xl font-semibold tracking-tight leading-snug [text-wrap:balance]">
+                {activeSlide.title}
+              </h1>
+              <p className="mt-1.5 text-xs sm:text-sm text-white/85">
+                {activeSlide.subtitle}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
-                onClick={onExplore}
-                className="inline-flex items-center gap-2.5 bg-black text-white px-7 py-3.5 text-xs sm:text-[13px] font-medium tracking-[0.12em] hover:bg-neutral-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={() => onSelectCategory(activeSlide.targetCategory)}
+                className="inline-flex items-center gap-2 bg-white text-black px-5 py-2.5 text-xs font-semibold tracking-[0.06em] hover:bg-neutral-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <span>컬렉션 살펴보기</span>
-                <ArrowDownRight className="w-4 h-4" strokeWidth={1.7} />
+                <span>{activeSlide.ctaLabel}</span>
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.8} />
               </button>
+            </div>
+          </div>
+
+          {/* Left / Right Slide Arrows */}
+          <button
+            type="button"
+            onClick={handlePrev}
+            aria-label="이전 배너"
+            className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 items-center justify-center bg-white/80 hover:bg-white text-black transition-colors cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" strokeWidth={1.6} />
+          </button>
+          <button
+            type="button"
+            onClick={handleNext}
+            aria-label="다음 배너"
+            className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 items-center justify-center bg-white/80 hover:bg-white text-black transition-colors cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" strokeWidth={1.6} />
+          </button>
+
+          {/* Top-Right Minimal Slide Counter & Progress Dots */}
+          <div className="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-3 bg-black/55 backdrop-blur-xs px-3 py-1.5 text-white">
+            <span className="font-mono tabular-nums text-[11px] tracking-wider">
+              {String(activeIndex + 1).padStart(2, '0')} / {String(slideCount).padStart(2, '0')}
+            </span>
+            <div className="flex items-center gap-1.5">
+              {LOOKBOOK_SLIDES.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  aria-label={`${idx + 1}번 배너 보기`}
+                  className={`h-1 transition-all cursor-pointer ${
+                    idx === activeIndex ? 'w-5 bg-white' : 'w-2 bg-white/45 hover:bg-white/75'
+                  }`}
+                />
+              ))}
             </div>
           </div>
         </div>

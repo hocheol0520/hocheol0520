@@ -1,14 +1,15 @@
 import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { useState } from 'react';
-import { Category } from '../types/store';
+import { ActiveView, Category } from '../types/store';
 
 const CATEGORIES: Category[] = ['ALL', 'OUTER', 'TOP', 'BOTTOM', 'ACC'];
 
 interface HeaderProps {
+  activeView: ActiveView;
   activeCategory: Category;
-  isDetailView: boolean;
   cartCount: number;
   onSelectCategory: (category: Category) => void;
+  onOpenCommunity: () => void;
   onGoHome: () => void;
   onOpenSearch: () => void;
   onOpenCart: () => void;
@@ -16,10 +17,11 @@ interface HeaderProps {
 }
 
 export function Header({
+  activeView,
   activeCategory,
-  isDetailView,
   cartCount,
   onSelectCategory,
+  onOpenCommunity,
   onGoHome,
   onOpenSearch,
   onOpenCart,
@@ -29,6 +31,11 @@ export function Header({
 
   const handleCategoryClick = (category: Category) => {
     onSelectCategory(category);
+    setMobileMenuOpen(false);
+  };
+
+  const handleCommunityClick = () => {
+    onOpenCommunity();
     setMobileMenuOpen(false);
   };
 
@@ -44,7 +51,11 @@ export function Header({
             aria-expanded={mobileMenuOpen}
             className="md:hidden -ml-2 p-2.5 text-black hover:text-neutral-600 transition-colors"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" strokeWidth={1.6} /> : <Menu className="w-5 h-5" strokeWidth={1.6} />}
+            {mobileMenuOpen ? (
+              <X className="w-5 h-5" strokeWidth={1.6} />
+            ) : (
+              <Menu className="w-5 h-5" strokeWidth={1.6} />
+            )}
           </button>
           <button
             type="button"
@@ -58,16 +69,16 @@ export function Header({
           </button>
         </div>
 
-        {/* Zone 2: Clean Single-Line Category Links */}
-        <nav aria-label="상품 카테고리" className="hidden md:flex items-center gap-8">
+        {/* Zone 2: Clean Single-Line Category & Community Links */}
+        <nav aria-label="메인 메뉴" className="hidden md:flex items-center gap-7 lg:gap-8">
           {CATEGORIES.map((category) => {
-            const isActive = !isDetailView && activeCategory === category;
+            const isActive = activeView === 'store' && activeCategory === category;
             return (
               <button
                 key={category}
                 type="button"
                 onClick={() => handleCategoryClick(category)}
-                className={`relative py-2 text-[13px] tracking-[0.14em] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative py-2 text-[13px] tracking-[0.12em] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
                     ? 'font-semibold text-black'
                     : 'font-normal text-neutral-500 hover:text-black'
@@ -83,9 +94,29 @@ export function Header({
               </button>
             );
           })}
+
+          <span aria-hidden="true" className="h-3 w-[1px] bg-neutral-200" />
+
+          <button
+            type="button"
+            onClick={handleCommunityClick}
+            className={`relative py-2 text-[13px] tracking-[0.12em] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              activeView === 'community'
+                ? 'font-semibold text-black'
+                : 'font-normal text-neutral-500 hover:text-black'
+            }`}
+          >
+            COMMUNITY
+            {activeView === 'community' && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[1.5px] bg-black"
+              />
+            )}
+          </button>
         </nav>
 
-        {/* Zone 3: Utility Action Icons (Search, Cart, My Page) */}
+        {/* Zone 3: Utility Action Icons */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             type="button"
@@ -123,29 +154,41 @@ export function Header({
         </div>
       </div>
 
-      {/* Mobile Dropdown Category Navigation */}
+      {/* Mobile Dropdown Navigation */}
       {mobileMenuOpen && (
         <nav
-          aria-label="모바일 카테고리"
+          aria-label="모바일 메뉴"
           className="md:hidden border-t border-neutral-200 bg-white px-4 py-3"
         >
           <div className="flex flex-col">
             {CATEGORIES.map((category) => {
-              const isActive = !isDetailView && activeCategory === category;
+              const isActive = activeView === 'store' && activeCategory === category;
               return (
                 <button
                   key={category}
                   type="button"
                   onClick={() => handleCategoryClick(category)}
-                  className={`flex items-center justify-between py-3 px-2 text-left text-sm tracking-[0.14em] border-b border-neutral-100 last:border-b-0 ${
+                  className={`flex items-center justify-between py-3 px-2 text-left text-sm tracking-[0.12em] border-b border-neutral-100 ${
                     isActive ? 'font-semibold text-black' : 'text-neutral-600'
                   }`}
                 >
                   <span>{category}</span>
-                  {isActive && <span className="text-xs text-neutral-500">선택됨</span>}
+                  {isActive && <span className="text-xs text-neutral-400">선택됨</span>}
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={handleCommunityClick}
+              className={`flex items-center justify-between py-3 px-2 text-left text-sm tracking-[0.12em] ${
+                activeView === 'community' ? 'font-semibold text-black' : 'text-neutral-600'
+              }`}
+            >
+              <span>COMMUNITY (공지 · 리뷰 · Q&A)</span>
+              {activeView === 'community' && (
+                <span className="text-xs text-neutral-400">선택됨</span>
+              )}
+            </button>
           </div>
         </nav>
       )}

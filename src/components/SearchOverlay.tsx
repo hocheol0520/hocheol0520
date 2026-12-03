@@ -11,7 +11,21 @@ interface SearchOverlayProps {
   onSelectProduct: (product: Product) => void;
 }
 
-const SUGGESTED_KEYWORDS = ['코트', '블루종', '셔츠', '슬랙스', '벨트'];
+const SUGGESTED_KEYWORDS = [
+  '코트',
+  '패딩',
+  '무스탕',
+  '니트',
+  '가디건',
+  '후드집업',
+  '맨투맨',
+  '셔츠',
+  '슬랙스',
+  '벌룬팬츠',
+  '데님',
+  '볼캡',
+  '머플러',
+];
 
 export function SearchOverlay({
   isOpen,
@@ -46,11 +60,11 @@ export function SearchOverlay({
     ? products.filter(
         (p) =>
           p.name.toLowerCase().includes(trimmed) ||
-          p.englishName.toLowerCase().includes(trimmed) ||
           p.category.toLowerCase().includes(trimmed) ||
-          p.summary.toLowerCase().includes(trimmed)
+          p.summary.toLowerCase().includes(trimmed) ||
+          p.sku.toLowerCase().includes(trimmed)
       )
-    : products;
+    : products.slice(0, 10);
 
   return (
     <div
@@ -59,15 +73,10 @@ export function SearchOverlay({
       aria-modal="true"
       aria-label="상품 검색"
     >
-      <div
-        className="fixed inset-0 bg-black/45"
-        onClick={onClose}
-        aria-hidden="true"
-      />
+      <div className="fixed inset-0 bg-black/45" onClick={onClose} aria-hidden="true" />
 
       <div className="relative z-10 w-full bg-white border-b border-neutral-200 max-h-[85vh] overflow-y-auto">
         <div className="max-w-[1120px] mx-auto px-5 sm:px-8 py-6 sm:py-8">
-          {/* Input Bar */}
           <div className="flex items-center gap-3 border-b border-black pb-3">
             <Search className="w-5 h-5 text-black shrink-0" strokeWidth={1.6} />
             <input
@@ -75,7 +84,7 @@ export function SearchOverlay({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="상품명 또는 카테고리를 검색하세요 (예: 코트, 셔츠, 슬랙스)"
+              placeholder="상품명 또는 카테고리를 검색하세요 (예: 코트, 무스탕, 니트, 슬랙스)"
               className="flex-1 text-base sm:text-lg text-black placeholder:text-neutral-400 focus:outline-none bg-transparent"
             />
             {query && (
@@ -97,9 +106,8 @@ export function SearchOverlay({
             </button>
           </div>
 
-          {/* Quick Keywords */}
           <div className="mt-4 flex items-center gap-3 flex-wrap text-xs">
-            <span className="text-neutral-400">추천 검색어</span>
+            <span className="text-neutral-400">인기 검색어</span>
             {SUGGESTED_KEYWORDS.map((keyword) => (
               <button
                 key={keyword}
@@ -116,20 +124,17 @@ export function SearchOverlay({
             ))}
           </div>
 
-          {/* Results */}
           <div className="mt-8">
             <p className="text-xs text-neutral-500 mb-4">
               {trimmed
                 ? `'${query}' 검색 결과 (${filtered.length}건)`
-                : `전체 컬렉션 (${filtered.length}개)`}
+                : `추천 상품 (전체 ${products.length}개 중 주요 품목)`}
             </p>
 
             {filtered.length === 0 ? (
               <div className="py-12 text-center border-t border-neutral-100">
                 <p className="text-sm text-black font-medium">일치하는 상품이 없습니다.</p>
-                <p className="mt-1 text-xs text-neutral-500">
-                  다른 키워드로 검색해 보세요.
-                </p>
+                <p className="mt-1 text-xs text-neutral-500">다른 키워드로 검색해 보세요.</p>
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
@@ -147,17 +152,17 @@ export function SearchOverlay({
                       <ResilientImage
                         src={product.image}
                         alt={product.name}
-                        objectPosition="center 22%"
+                        objectPosition="center 20%"
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     </div>
-                    <p className="mt-2.5 text-[11px] tracking-[0.1em] text-neutral-400">
+                    <p className="mt-2 text-[11px] tracking-[0.08em] text-neutral-400">
                       {product.category}
                     </p>
                     <p className="mt-1 text-xs font-medium text-black line-clamp-2 group-hover:underline underline-offset-4">
                       {product.name}
                     </p>
-                    <p className="mt-1 font-mono tabular-nums text-xs text-neutral-800">
+                    <p className="mt-1 font-mono tabular-nums text-xs font-semibold text-black">
                       {formatKRW(product.price)}
                     </p>
                   </button>
